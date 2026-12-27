@@ -52,19 +52,6 @@ G:AddButton({ Text = "Reset", Func = function() end })
 - `Library:Toggle(show)`, `Library:Notify({ Title, Description, Time })`
 - `Library:OnUnload(fn)`, `Library:Unload()`, `Library.ScreenGui`
 
-## ESP add-on (`esp.lua`)
-
-Universal ESP that reads `Character`, `Humanoid`, the model bounding box and the camera, so it works in any Roblox place without game-specific offsets. Uses the executor's `Drawing` API when available, otherwise falls back to ScreenGui frames.
-
-```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/kirty65/gui-library/main/esp.lua"))()
-```
-
-- Opens its own glass window with an **ESP** tab: Enable ESP (+ keybind, default `RightControl`), Team check, Box, Health bar, Name, Distance, Tracer.
-- Visuals: Health colouring (red→green) or Team colouring.
-- Framing: Max distance slider (50–5000 studs, default 1000).
-- Cleans up drawings/frames on `Library:Unload()` and when players leave.
-
 ## Themes
 
 `Library:SetTheme(name)` — `Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`. Call it before `CreateWindow` (elements read the palette when they are built). Edit the palette in `darkTheme()` / `PRESETS` at the top of `gui_library.lua`. Theme fields: `Base`, `BaseTransparency`, `Panel`, `PanelTransparency`, `Element`, `ElementTransparency`, `ElementHoverTransparency`, `Outline`, `OutlineTop`, `OutlineBottom`, `Text`, `Placeholder`, `Icon`, `Primary`, `PrimaryAlt`, `Toggle`, `Slider`, `TrackOff`, `TrackOffTransparency`, `Notify`, `NotifyTransparency`, `Danger`, `Shadow`.
