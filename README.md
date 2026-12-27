@@ -52,9 +52,18 @@ G:AddButton({ Text = "Reset", Func = function() end })
 - `Library:Toggle(show)`, `Library:Notify({ Title, Description, Time })`
 - `Library:OnUnload(fn)`, `Library:Unload()`, `Library.ScreenGui`
 
+## Settings tab (built in)
+
+Every `CreateWindow` gets a **Settings** tab automatically (last in the sidebar, not selected over your first tab):
+
+- **Appearance** — Theme dropdown (`Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`) that swaps the palette live, repainting every open window, element and notification.
+- **Window** — Center window, Hide window, Destroy GUI (double-click to confirm, calls `Library:Unload()`).
+- **Controls** — Toggle menu keybind picker (updates `Library.ToggleKeybind`).
+- **About** — library info.
+
 ## Themes
 
-`Library:SetTheme(name)` — `Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`. Call it before `CreateWindow` (elements read the palette when they are built). Edit the palette in `darkTheme()` / `PRESETS` at the top of `gui_library.lua`. Theme fields: `Base`, `BaseTransparency`, `Panel`, `PanelTransparency`, `Element`, `ElementTransparency`, `ElementHoverTransparency`, `Outline`, `OutlineTop`, `OutlineBottom`, `Text`, `Placeholder`, `Icon`, `Primary`, `PrimaryAlt`, `Toggle`, `Slider`, `TrackOff`, `TrackOffTransparency`, `Notify`, `NotifyTransparency`, `Danger`, `Shadow`.
+`Library:SetTheme(name)` — `Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`. Can be called before `CreateWindow` or live at any time (the Settings tab does this). Edit the palette in `darkTheme()` / `PRESETS` at the top of `gui_library.lua`. Theme fields: `Base`, `BaseTransparency`, `Panel`, `PanelTransparency`, `Element`, `ElementTransparency`, `ElementHoverTransparency`, `Outline`, `OutlineTop`, `OutlineBottom`, `Text`, `Placeholder`, `Icon`, `Primary`, `PrimaryAlt`, `Toggle`, `Slider`, `TrackOff`, `TrackOffTransparency`, `Notify`, `NotifyTransparency`, `Danger`, `Shadow`.
 
 ## Look
 
