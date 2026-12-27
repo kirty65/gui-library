@@ -312,6 +312,82 @@ end
 mountGui()
 Library.ScreenGui = gui
 
+-- Floating menu button (always clickable, even when the toggle key is blocked) -----------------------------------------
+local menuShadow = new("Frame", {
+    Name = "Library_MenuShadow",
+    Position = UDim2.new(0, 19, 0, 20),
+    Size = UDim2.fromOffset(46, 46),
+    BackgroundColor3 = R.Shadow,
+    BackgroundTransparency = 0.7,
+    BorderSizePixel = 0,
+    ZIndex = 99,
+    Parent = gui,
+}, { corner(26) })
+bind(menuShadow, "BackgroundColor3", "Shadow")
+
+local menuBtn = new("TextButton", {
+    Name = "Library_MenuButton",
+    AutoButtonColor = false,
+    Text = "",
+    Position = UDim2.new(0, 16, 0, 16),
+    Size = UDim2.fromOffset(46, 46),
+    BackgroundColor3 = R.Base,
+    BackgroundTransparency = R.BaseTransparency,
+    BorderSizePixel = 0,
+    ZIndex = 100,
+    Parent = gui,
+}, { corner(23) })
+bind(menuBtn, "BackgroundColor3", "Base")
+bind(menuBtn, "BackgroundTransparency", "BaseTransparency")
+glassGradient(menuBtn, 0, 0.3)
+rimStroke(menuBtn, 1.2, 0.2, 0.82)
+label({
+    Parent = menuBtn,
+    Size = UDim2.fromScale(1, 1),
+    Text = "◎",
+    TextSize = 20,
+    Font = Enum.Font.GothamBold,
+    TextColor3 = R.Primary,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    TextYAlignment = Enum.TextYAlignment.Center,
+    ZIndex = 101,
+})
+
+local mbDragging, mbMoved, mbStart, mbStartPos = false, false, nil, nil
+menuBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        mbDragging = true
+        mbMoved = false
+        mbStart = input.Position
+        mbStartPos = menuBtn.Position
+    end
+end)
+track(UIS.InputChanged:Connect(function(input)
+    if mbDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local d = input.Position - mbStart
+        if math.abs(d.X) + math.abs(d.Y) > 6 then mbMoved = true end
+        if mbMoved then
+            local pos = mbStartPos
+            menuBtn.Position = UDim2.new(pos.X.Scale, pos.X.Offset + d.X, pos.Y.Scale, pos.Y.Offset + d.Y)
+            menuShadow.Position = UDim2.new(pos.X.Scale, pos.X.Offset + d.X + 3, pos.Y.Scale, pos.Y.Offset + d.Y + 4)
+        end
+    end
+end))
+track(UIS.InputEnded:Connect(function(input)
+    if mbDragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+        local moved = mbMoved
+        mbDragging = false
+        mbMoved = false
+        if not moved then Library:Toggle() end
+    end
+end))
+menuBtn.MouseEnter:Connect(function()
+    tween(menuBtn, 0.12, { BackgroundTransparency = math.max(0, R.BaseTransparency - 0.12) })
+end)
+menuBtn.MouseLeave:Connect(function()
+    tween(menuBtn, 0.12, { BackgroundTransparency = R.BaseTransparency })
+end)
+
 -- Notifications (top right, stay visible when the window is hidden) ---------------------------------------------------
 local notifyOrder = 0
 local notifyHolder = new("Frame", {
@@ -1469,6 +1545,10 @@ function Library:CreateWindow(info)
     windowBox:AddButton({ Text = "Center window", Func = function() Window:Center() end })
     windowBox:AddButton({ Text = "Hide window", Func = function() Window:SetVisible(false) end })
     windowBox:AddButton({ Text = "Destroy GUI", DoubleClick = true, Func = function() Library:Unload() end })
+    windowBox:AddToggle("_Library_FloatButton", { Text = "Floating menu button", Default = true }):OnChanged(function(v)
+        menuBtn.Visible = v == true
+        menuShadow.Visible = v == true
+    end)
 
     local controls = ST:AddGroupbox({ Name = "Controls", Side = "Right" })
     local keyRow = controls:AddLabel({ Text = "Toggle menu key" })
