@@ -1,6 +1,6 @@
 # gui-library
 
-Standalone dark GUI library for Roblox executor scripts. No HTTP, no telemetry, no external dependency. Returns the `Library` table.
+Standalone dark GUI library for Roblox executor scripts, styled like WindUI. No HTTP, no telemetry, no external dependency. Returns the `Library` table.
 
 ## Load
 
@@ -11,10 +11,15 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/kirty
 ## Quick start
 
 ```lua
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/kirty65/gui-library/main/gui_library.lua"))()
+Library:SetTheme("Midnight") -- optional, call before CreateWindow
+
 local Window = Library:CreateWindow({
     Title = "My Menu",
+    Author = "by you",
+    Icon = "◆", -- optional glyph; a diamond mark is drawn if omitted
     Footer = "RightShift to hide",
-    Size = UDim2.fromOffset(780, 540), -- optional
+    Size = UDim2.fromOffset(700, 500), -- optional
     AutoShow = true,
 })
 
@@ -47,6 +52,10 @@ G:AddButton({ Text = "Reset", Func = function() end })
 - `Library:Toggle(show)`, `Library:Notify({ Title, Description, Time })`
 - `Library:OnUnload(fn)`, `Library:Unload()`, `Library.ScreenGui`
 
-## Theme
+## Themes
 
-Edit the `R` table at the top of `gui_library.lua`. Colours and sizes live there.
+`Library:SetTheme(name)` — `Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`. Call it before `CreateWindow` (elements read the palette when they are built). Edit the palette in `darkTheme()` / `PRESETS` at the top of `gui_library.lua`.
+
+## Look
+
+WindUI-inspired dark layout: soft-shadowed rounded window with thin outline, topbar with icon tile, title, author and close button, sidebar tabs with accent indicator, card groupboxes, filled element rows, animated toggles, blue sliders, and accent notifications.
