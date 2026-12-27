@@ -21,8 +21,11 @@
         G:AddDropdown("Mode", { Text = "Mode", Values = { "Legit", "Rage" }, Default = "Legit" })
         G:AddButton({ Text = "Reset", Func = function() end })
 
-    Themes (call before CreateWindow):
+    Themes (call before CreateWindow, or swap live from the built-in Settings tab):
         Library:SetTheme("Dark") -- "Dark" | "Midnight" | "Violet" | "Emerald" | "Rose" | "Amber" | "Sky"
+
+    Every window gets a built-in Settings tab: live theme dropdown, menu toggle
+    keybind picker, Center window, Hide window, and Destroy GUI (double click).
 
     Exports: Library.Options, Library.Toggles, Library:Notify, Library:CreateWindow,
     Library.ScreenGui, Library:Toggle, Library:OnUnload, Library:Unload, Library.ToggleKeybind,
@@ -114,6 +117,41 @@ local Library = {
 local keyPickers = {}
 local capturing = nil
 
+-- Live theme registry ---------------------------------------------------------------------------------------------------
+-- Live palette bindings. A binding points an instance property at an R key (or a
+-- function returning a value, for state-dependent colours). Repainters rerun
+-- widget-specific paint() closures after R changes. SetTheme flips the palette
+-- and repaints everything already on screen.
+local bindings = {}
+local repainters = {}
+
+local function themeVal(key)
+    if type(key) == "function" then return key() end
+    return R[key]
+end
+
+local function bind(inst, prop, key)
+    table.insert(bindings, { inst = inst, prop = prop, key = key })
+    inst[prop] = themeVal(key)
+    return inst
+end
+
+local function onTheme(fn)
+    table.insert(repainters, fn)
+    return fn
+end
+
+local function repaintAll()
+    for _, b in ipairs(bindings) do
+        if b.inst.Parent ~= nil then
+            pcall(function() b.inst[b.prop] = themeVal(b.key) end)
+        end
+    end
+    for _, fn in ipairs(repainters) do
+        pcall(fn)
+    end
+end
+
 function Library:SetTheme(name)
     local preset = PRESETS[name]
     if not preset then name = "Dark" preset = PRESETS.Dark end
@@ -122,6 +160,7 @@ function Library:SetTheme(name)
         R[k] = preset[k] or v
     end
     Library.Theme = name
+    repaintAll()
     return name
 end
 
@@ -170,6 +209,15 @@ local function rimStroke(target, thickness, topT, botT)
     })
     g.Parent = s
     s.Parent = target
+    bind(s, "Color", "Outline")
+    bind(g, "Color", function() return ColorSequence.new(R.Outline) end)
+    bind(g, "Transparency", function()
+        return NumberSequence.new({
+            NumberSequenceKeypoint.new(0, topT or R.OutlineTop),
+            NumberSequenceKeypoint.new(0.5, 0.6),
+            NumberSequenceKeypoint.new(1, botT or R.OutlineBottom),
+        })
+    end)
     return s
 end
 
@@ -215,7 +263,16 @@ local function label(props)
         TextYAlignment = Enum.TextYAlignment.Center,
     }
     for k, v in pairs(props or {}) do base[k] = v end
-    return new("TextLabel", base)
+    local inst = new("TextLabel", base)
+    local col = props and props.TextColor3
+    if col == nil or col == R.Text then
+        bind(inst, "TextColor3", "Text")
+    elseif col == R.Placeholder then
+        bind(inst, "TextColor3", "Placeholder")
+    elseif col == R.Primary then
+        bind(inst, "TextColor3", "Primary")
+    end
+    return inst
 end
 
 local function tween(inst, time, props)
@@ -281,6 +338,8 @@ function Library:Notify(info, time)
         LayoutOrder = notifyOrder,
         Parent = notifyHolder,
     }, { corner(20), pad(12, 16, 12, 16), list(4) })
+    bind(card, "BackgroundColor3", "Notify")
+    bind(card, "BackgroundTransparency", "NotifyTransparency")
     glassGradient(card, 0, 0.25)
     rimStroke(card, 1, 0.2, 0.75)
 
@@ -291,6 +350,7 @@ function Library:Notify(info, time)
         BorderSizePixel = 0,
         Parent = card,
     }, { corner(4) })
+    bind(dot, "BackgroundColor3", function() return R.PrimaryAlt or R.Primary end)
     local title = label({
         Parent = card,
         Position = UDim2.fromOffset(15, 0),
@@ -393,6 +453,13 @@ local function makeKeyPicker(row, rightOffset, idx, kInfo)
     chip.MouseLeave:Connect(function()
         if capturing ~= kp then tween(chip, 0.12, { BackgroundTransparency = R.ElementTransparency }) end
     end)
+    bind(chip, "BackgroundColor3", "Element")
+    bind(chip, "BackgroundTransparency", function()
+        if capturing == kp then return 0 end
+        return R.ElementTransparency
+    end)
+    onTheme(paint)
+
     chip.MouseButton1Click:Connect(function()
         if capturing or Library.Unloaded then return end
         capturing = kp
@@ -471,6 +538,7 @@ function Library:CreateWindow(info)
             Visible = Window.Visible,
             Parent = gui,
         }, { corner(s.radius) })
+        bind(sf, "BackgroundColor3", "Shadow")
         shadows[i] = sf
     end
 
@@ -487,6 +555,8 @@ function Library:CreateWindow(info)
         ClipsDescendants = true,
         ZIndex = 5,
     }, { corner(28) })
+    bind(frame, "BackgroundColor3", "Base")
+    bind(frame, "BackgroundTransparency", "BaseTransparency")
     glassGradient(frame, 0, 0.3)
     rimStroke(frame, 1.4, 0.2, 0.82)
     Window.MainFrame = frame
@@ -521,6 +591,9 @@ function Library:CreateWindow(info)
         ZIndex = 3,
         Parent = topbar,
     }, { corner(9) })
+    bind(topbar, "BackgroundColor3", "Base")
+    bind(tile, "BackgroundColor3", "Element")
+    bind(tile, "BackgroundTransparency", "ElementTransparency")
     rimStroke(tile, 1)
     if type(info.Icon) == "string" and info.Icon ~= "" then
         label({
@@ -545,6 +618,7 @@ function Library:CreateWindow(info)
             ZIndex = 3,
             Parent = tile,
         }, { corner(3) })
+        bind(tile:FindFirstChildOfClass("Frame"), "BackgroundColor3", "Primary")
     end
 
     label({
@@ -586,12 +660,18 @@ function Library:CreateWindow(info)
         ZIndex = 6,
         Parent = frame,
     }, { corner(14) })
+    local closeHover = false
+    bind(closeBtn, "BackgroundColor3", function() return closeHover and R.Danger or R.Element end)
+    bind(closeBtn, "BackgroundTransparency", function() return closeHover and 0.15 or 1 end)
+    bind(closeBtn, "TextColor3", function() return closeHover and R.Text or R.Placeholder end)
     closeBtn.MouseEnter:Connect(function()
+        closeHover = true
         closeBtn.BackgroundTransparency = 0.15
         closeBtn.BackgroundColor3 = R.Danger
         closeBtn.TextColor3 = R.Text
     end)
     closeBtn.MouseLeave:Connect(function()
+        closeHover = false
         closeBtn.BackgroundTransparency = 1
         closeBtn.TextColor3 = R.Placeholder
     end)
@@ -599,7 +679,7 @@ function Library:CreateWindow(info)
         Window:SetVisible(false)
     end)
 
-    new("Frame", {
+    local divider = new("Frame", {
         Position = UDim2.fromOffset(16, 54),
         Size = UDim2.new(1, -32, 0, 1),
         BackgroundColor3 = R.Outline,
@@ -608,6 +688,7 @@ function Library:CreateWindow(info)
         ZIndex = 3,
         Parent = frame,
     })
+    bind(divider, "BackgroundColor3", "Outline")
 
     local dragging, dragStart, dragPos = false, nil, nil
     local resizing, resizeStart, resizePos = false, nil, nil
@@ -660,6 +741,7 @@ function Library:CreateWindow(info)
             ZIndex = 5,
             Parent = grip,
         }, { corner(4) })
+        bind(mark, "BackgroundColor3", "Outline")
         grip.MouseEnter:Connect(function() tween(mark, 0.12, { BackgroundColor3 = R.Primary, BackgroundTransparency = 0 }) end)
         grip.MouseLeave:Connect(function() tween(mark, 0.12, { BackgroundColor3 = R.Outline, BackgroundTransparency = 0.45 }) end)
         grip.InputBegan:Connect(function(input)
@@ -692,6 +774,7 @@ function Library:CreateWindow(info)
         ScrollingDirection = Enum.ScrollingDirection.Y,
         Parent = sidebar,
     }, { list(4) })
+    bind(tabList, "ScrollBarImageColor3", "Outline")
     local footer = label({
         Parent = sidebar,
         AnchorPoint = Vector2.new(0, 1),
@@ -724,6 +807,7 @@ function Library:CreateWindow(info)
         tab.Bar.Visible = on
         tab.Lbl.TextColor3 = on and R.Text or R.Placeholder
         tab.Lbl.Font = on and Enum.Font.GothamBold or Enum.Font.Gotham
+        tab.Stroke.Color = R.Outline
     end
     local function selectTab(tab)
         if activeTab == tab then return end
@@ -736,11 +820,16 @@ function Library:CreateWindow(info)
         tab.Page.Visible = true
         paintTab(tab)
     end
+    onTheme(function()
+        for _, tb in ipairs(Window.Tabs) do
+            if tb.Page and tb.Page.Parent then paintTab(tb) end
+        end
+    end)
 
     local sideOrder = 0
-    function Window:AddTab(name, iconName)
+    function Window:AddTab(name, iconName, isSettings)
         sideOrder += 1
-        local Tab = { Name = name, Groupboxes = {} }
+        local Tab = { Name = name, Groupboxes = {}, IsSettings = isSettings == true }
         local btn = new("TextButton", {
             AutoButtonColor = false,
             Text = "",
@@ -753,6 +842,7 @@ function Library:CreateWindow(info)
         }, { corner(14) })
         local btnStroke = rimStroke(btn, 1, 0.35, 0.8)
         btnStroke.Enabled = false
+        bind(btn, "BackgroundColor3", "Element")
         local bar = new("Frame", {
             AnchorPoint = Vector2.new(0, 0.5),
             Position = UDim2.new(0, 10, 0.5, 0),
@@ -762,6 +852,7 @@ function Library:CreateWindow(info)
             Visible = false,
             Parent = btn,
         }, { corner(2) })
+        bind(bar, "BackgroundColor3", "Primary")
         local lbl = label({
             Parent = btn,
             Position = UDim2.fromOffset(22, 0),
@@ -793,6 +884,7 @@ function Library:CreateWindow(info)
             Visible = false,
             Parent = pages,
         }, { pad(2, 8, 12, 2) })
+        bind(page, "ScrollBarImageColor3", "Outline")
         local cols = {
             Left = new("Frame", {
                 Position = UDim2.new(0, 0, 0, 0),
@@ -813,7 +905,9 @@ function Library:CreateWindow(info)
 
         Tab.Page, Tab.Btn, Tab.Bar, Tab.Lbl, Tab.Stroke = page, btn, bar, lbl, btnStroke
         table.insert(Window.Tabs, Tab)
-        if not activeTab then selectTab(Tab) end
+        if not activeTab or (activeTab.IsSettings and not Tab.IsSettings) then
+            selectTab(Tab)
+        end
 
         function Tab:AddGroupbox(gInfo)
             if type(gInfo) ~= "table" then gInfo = { Name = gInfo } end
@@ -828,6 +922,8 @@ function Library:CreateWindow(info)
                 LayoutOrder = colOrder[side],
                 Parent = cols[side],
             }, { corner(22), pad(12, 12, 12, 12), list(8) })
+            bind(card, "BackgroundColor3", "Panel")
+            bind(card, "BackgroundTransparency", "PanelTransparency")
             rimStroke(card, 1, 0.3, 0.85)
             label({
                 Parent = card,
@@ -854,7 +950,9 @@ function Library:CreateWindow(info)
                     LayoutOrder = order,
                     Parent = card,
                 })
+                bind(row, "BackgroundColor3", "Element")
                 if not isPlain then
+                    bind(row, "BackgroundTransparency", "ElementTransparency")
                     corner(14).Parent = row
                     rimStroke(row, 1, 0.35, 0.86)
                     pad(8, 10, 8, 10).Parent = row
@@ -917,6 +1015,8 @@ function Library:CreateWindow(info)
                     BorderSizePixel = 0,
                     Parent = row,
                 }, { corner(11) })
+                bind(ctrl, "BackgroundColor3", function() return t.Value and R.Toggle or R.TrackOff end)
+                bind(ctrl, "BackgroundTransparency", function() return t.Value and 0 or R.TrackOffTransparency end)
                 local knob = new("Frame", {
                     AnchorPoint = Vector2.new(0, 0.5),
                     Position = UDim2.new(0, 3, 0.5, 0),
@@ -925,6 +1025,7 @@ function Library:CreateWindow(info)
                     BorderSizePixel = 0,
                     Parent = ctrl,
                 }, { corner(8), stroke(R.Shadow, 1, 0.85) })
+                bind(knob, "BackgroundColor3", "Text")
                 local hit = new("TextButton", {
                     Size = UDim2.fromScale(1, 1),
                     BackgroundTransparency = 1,
@@ -1023,15 +1124,19 @@ function Library:CreateWindow(info)
                     BorderSizePixel = 0,
                     Parent = area,
                 }, { corner(3) })
+                bind(rail, "BackgroundColor3", "TrackOff")
+                bind(rail, "BackgroundTransparency", "TrackOffTransparency")
                 local fill = new("Frame", {
                     Size = UDim2.fromScale(0, 1),
                     BackgroundColor3 = R.Slider,
                     BorderSizePixel = 0,
                     Parent = rail,
                 }, { corner(3) })
+                bind(fill, "BackgroundColor3", "Slider")
                 local fg = new("UIGradient", { Rotation = 0 })
                 fg.Color = ColorSequence.new(R.Slider, R.PrimaryAlt or R.Slider)
                 fg.Parent = fill
+                bind(fg, "Color", function() return ColorSequence.new(R.Slider, R.PrimaryAlt or R.Slider) end)
                 local knob = new("Frame", {
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.new(0, 0, 0.5, 0),
@@ -1040,6 +1145,7 @@ function Library:CreateWindow(info)
                     BorderSizePixel = 0,
                     Parent = rail,
                 }, { corner(8), stroke(R.Shadow, 1.5, 0.75) })
+                bind(knob, "BackgroundColor3", "Text")
 
                 local function fmt(v)
                     local str
@@ -1118,6 +1224,8 @@ function Library:CreateWindow(info)
                     BorderSizePixel = 0,
                     Parent = row,
                 }, { corner(15) })
+                bind(btn, "BackgroundColor3", "Element")
+                bind(btn, "BackgroundTransparency", "ElementTransparency")
                 rimStroke(btn, 1)
                 local txt = label({
                     Parent = btn,
@@ -1151,6 +1259,7 @@ function Library:CreateWindow(info)
                         txt.TextColor3 = R.Placeholder
                     end
                 end
+                onTheme(paint)
                 function d:SetValue(v)
                     if not exists(v) then return end
                     if d.Value == v then paint() return end
@@ -1191,13 +1300,14 @@ function Library:CreateWindow(info)
             function G:AddInfo(wInfo)
                 wInfo = wInfo or {}
                 local row = newRow(true)
-                new("Frame", {
+                local dot = new("Frame", {
                     Position = UDim2.fromOffset(2, 5),
                     Size = UDim2.fromOffset(7, 7),
                     BackgroundColor3 = R.Primary,
                     BorderSizePixel = 0,
                     Parent = row,
                 }, { corner(4) })
+                bind(dot, "BackgroundColor3", "Primary")
                 local col = new("Frame", {
                     Position = UDim2.fromOffset(17, 0),
                     Size = UDim2.new(1, -17, 0, 0),
@@ -1250,6 +1360,8 @@ function Library:CreateWindow(info)
                     LayoutOrder = order,
                     Parent = card,
                 }, { corner(18) })
+                bind(b, "BackgroundColor3", "Element")
+                bind(b, "BackgroundTransparency", "ElementTransparency")
                 rimStroke(b, 1)
                 local e = element("Button", nil, wInfo)
                 function e:SetText(t) b.Text = tostring(t) end
@@ -1326,6 +1438,48 @@ function Library:CreateWindow(info)
         syncShadow()
     end
     function Window:SetFooter(t) footer.Text = tostring(t or "") end
+
+    -- Built-in Settings tab -------------------------------------------------------------------------------------------
+    local ST = Window:AddTab("Settings", nil, true)
+    ST.Btn.LayoutOrder = 100000
+
+    local themeNames = {}
+    for themeName in pairs(PRESETS) do table.insert(themeNames, themeName) end
+    table.sort(themeNames, function(a, b)
+        if a == "Dark" then return b ~= "Dark" end
+        if b == "Dark" then return false end
+        return a < b
+    end)
+
+    local appearance = ST:AddGroupbox({ Name = "Appearance", Side = "Left" })
+    local themeDrop = appearance:AddDropdown("_Library_Theme", {
+        Text = "Theme",
+        Values = themeNames,
+        Default = Library.Theme,
+        Tooltip = "Liquid glass palette",
+    })
+    local themeInfo = appearance:AddInfo({ Title = "Active theme", Text = Library.Theme })
+    themeDrop:OnChanged(function(v)
+        if v ~= Library.Theme then Library:SetTheme(v) end
+    end)
+    onTheme(function() themeInfo:SetText(Library.Theme) end)
+    appearance:AddLabel({ Text = "Theme swaps live. Window, elements and notifications repaint.", DoesWrap = true })
+
+    local windowBox = ST:AddGroupbox({ Name = "Window", Side = "Left" })
+    windowBox:AddButton({ Text = "Center window", Func = function() Window:Center() end })
+    windowBox:AddButton({ Text = "Hide window", Func = function() Window:SetVisible(false) end })
+    windowBox:AddButton({ Text = "Destroy GUI", DoubleClick = true, Func = function() Library:Unload() end })
+
+    local controls = ST:AddGroupbox({ Name = "Controls", Side = "Right" })
+    local keyRow = controls:AddLabel({ Text = "Toggle menu key" })
+    keyRow:AddKeyPicker("_Library_ToggleKey", { Default = Library.ToggleKeybind, Mode = "Toggle" }):OnChanged(function(v)
+        if v ~= nil and v ~= "None" then Library.ToggleKeybind = v end
+    end)
+    controls:AddInfo({ Title = "Keybind", Text = "Click the chip, press a key. Backspace clears, Escape cancels." })
+
+    local about = ST:AddGroupbox({ Name = "About", Side = "Right" })
+    about:AddLabel({ Text = "gui-library · iOS 26 liquid glass", DoesWrap = true })
+    about:AddLabel({ Text = "Single-file Luau library, no external dependencies.", DoesWrap = true })
 
     return Window
 end
