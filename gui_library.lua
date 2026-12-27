@@ -1,9 +1,10 @@
 --[[
-    gui_library.lua — standalone dark GUI library for Roblox executor scripts (Wind-style look).
+    gui_library.lua — standalone iOS 26 "liquid glass" style GUI library for Roblox executor scripts.
     No HTTP, no telemetry, no external dependency. Returns the Library table.
 
     Usage:
         local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/kirty65/gui-library/main/gui_library.lua"))()
+        Library:SetTheme("Dark")
 
         local Window = Library:CreateWindow({
             Title = "My Menu",
@@ -38,21 +39,28 @@ if setthreadidentity then pcall(setthreadidentity, 8) end
 -- Theme ------------------------------------------------------------------------------------------------------------------
 local function darkTheme()
     return {
-        Background = Color3.fromRGB(16, 16, 16),
-        Panel = Color3.fromRGB(24, 24, 27),
-        Element = Color3.fromRGB(42, 42, 44),
-        ElementHover = Color3.fromRGB(54, 54, 58),
+        Base = Color3.fromRGB(28, 30, 38),
+        BaseTransparency = 0.32,
+        Panel = Color3.fromRGB(255, 255, 255),
+        PanelTransparency = 0.93,
+        Element = Color3.fromRGB(255, 255, 255),
+        ElementTransparency = 0.88,
+        ElementHoverTransparency = 0.78,
         Outline = Color3.fromRGB(255, 255, 255),
-        OutlineTransparency = 0.92,
+        OutlineTop = 0.2,
+        OutlineBottom = 0.82,
         Text = Color3.fromRGB(255, 255, 255),
-        Placeholder = Color3.fromRGB(161, 161, 161),
-        Icon = Color3.fromRGB(161, 161, 170),
-        Primary = Color3.fromRGB(0, 145, 255),
-        Toggle = Color3.fromRGB(51, 199, 89),
-        Slider = Color3.fromRGB(0, 145, 255),
-        TrackOff = Color3.fromRGB(63, 63, 70),
-        Notify = Color3.fromRGB(24, 24, 27),
-        Danger = Color3.fromRGB(239, 68, 68),
+        Placeholder = Color3.fromRGB(212, 214, 224),
+        Icon = Color3.fromRGB(212, 214, 224),
+        Primary = Color3.fromRGB(10, 132, 255),
+        PrimaryAlt = Color3.fromRGB(90, 200, 250),
+        Toggle = Color3.fromRGB(52, 199, 89),
+        Slider = Color3.fromRGB(10, 132, 255),
+        TrackOff = Color3.fromRGB(255, 255, 255),
+        TrackOffTransparency = 0.72,
+        Notify = Color3.fromRGB(30, 32, 40),
+        NotifyTransparency = 0.25,
+        Danger = Color3.fromRGB(255, 69, 58),
         Shadow = Color3.fromRGB(0, 0, 0),
     }
 end
@@ -62,34 +70,32 @@ local R = darkTheme()
 local PRESETS = {
     Dark = {},
     Midnight = {
-        Background = Color3.fromRGB(10, 15, 30), Panel = Color3.fromRGB(18, 24, 42), Element = Color3.fromRGB(36, 40, 54),
-        ElementHover = Color3.fromRGB(48, 54, 72), Primary = Color3.fromRGB(37, 99, 235), Slider = Color3.fromRGB(37, 99, 235),
-        Notify = Color3.fromRGB(18, 24, 42),
+        Base = Color3.fromRGB(10, 18, 38), Notify = Color3.fromRGB(12, 20, 42),
+        Primary = Color3.fromRGB(10, 132, 255), PrimaryAlt = Color3.fromRGB(70, 190, 255), Slider = Color3.fromRGB(10, 132, 255),
     },
     Violet = {
-        Background = Color3.fromRGB(20, 10, 38), Panel = Color3.fromRGB(30, 20, 54), Element = Color3.fromRGB(52, 38, 80),
-        ElementHover = Color3.fromRGB(64, 48, 96), Primary = Color3.fromRGB(139, 92, 246), Slider = Color3.fromRGB(139, 92, 246),
-        Notify = Color3.fromRGB(30, 20, 54),
+        Base = Color3.fromRGB(32, 18, 56), Notify = Color3.fromRGB(34, 20, 60),
+        Primary = Color3.fromRGB(175, 82, 222), PrimaryAlt = Color3.fromRGB(255, 120, 240), Slider = Color3.fromRGB(175, 82, 222),
+        Toggle = Color3.fromRGB(191, 90, 242),
     },
     Emerald = {
-        Background = Color3.fromRGB(4, 18, 14), Panel = Color3.fromRGB(12, 30, 24), Element = Color3.fromRGB(32, 46, 42),
-        ElementHover = Color3.fromRGB(42, 60, 54), Primary = Color3.fromRGB(16, 185, 129), Slider = Color3.fromRGB(16, 185, 129),
-        Toggle = Color3.fromRGB(16, 185, 129), Notify = Color3.fromRGB(12, 30, 24),
+        Base = Color3.fromRGB(8, 30, 24), Notify = Color3.fromRGB(10, 34, 28),
+        Primary = Color3.fromRGB(48, 209, 88), PrimaryAlt = Color3.fromRGB(0, 220, 190), Slider = Color3.fromRGB(48, 209, 88),
+        Toggle = Color3.fromRGB(52, 199, 89),
     },
     Rose = {
-        Background = Color3.fromRGB(28, 8, 14), Panel = Color3.fromRGB(46, 16, 26), Element = Color3.fromRGB(66, 34, 44),
-        ElementHover = Color3.fromRGB(82, 44, 56), Primary = Color3.fromRGB(236, 72, 153), Slider = Color3.fromRGB(236, 72, 153),
-        Notify = Color3.fromRGB(46, 16, 26),
+        Base = Color3.fromRGB(38, 14, 24), Notify = Color3.fromRGB(42, 16, 28),
+        Primary = Color3.fromRGB(255, 55, 95), PrimaryAlt = Color3.fromRGB(255, 140, 180), Slider = Color3.fromRGB(255, 55, 95),
     },
     Amber = {
-        Background = Color3.fromRGB(24, 14, 4), Panel = Color3.fromRGB(40, 26, 12), Element = Color3.fromRGB(58, 46, 34),
-        ElementHover = Color3.fromRGB(74, 60, 44), Primary = Color3.fromRGB(245, 158, 11), Slider = Color3.fromRGB(245, 158, 11),
-        Toggle = Color3.fromRGB(234, 179, 8), Notify = Color3.fromRGB(40, 26, 12),
+        Base = Color3.fromRGB(38, 26, 10), Notify = Color3.fromRGB(42, 28, 12),
+        Primary = Color3.fromRGB(255, 159, 10), PrimaryAlt = Color3.fromRGB(255, 214, 10), Slider = Color3.fromRGB(255, 159, 10),
+        Toggle = Color3.fromRGB(255, 159, 10),
     },
     Sky = {
-        Background = Color3.fromRGB(5, 26, 38), Panel = Color3.fromRGB(13, 40, 54), Element = Color3.fromRGB(23, 46, 59),
-        ElementHover = Color3.fromRGB(32, 60, 76), Primary = Color3.fromRGB(0, 212, 255), Slider = Color3.fromRGB(0, 212, 255),
-        Toggle = Color3.fromRGB(0, 217, 217), Notify = Color3.fromRGB(13, 40, 54),
+        Base = Color3.fromRGB(8, 32, 46), Notify = Color3.fromRGB(10, 36, 50),
+        Primary = Color3.fromRGB(50, 173, 230), PrimaryAlt = Color3.fromRGB(100, 230, 255), Slider = Color3.fromRGB(50, 173, 230),
+        Toggle = Color3.fromRGB(0, 217, 217),
     },
 }
 
@@ -150,6 +156,33 @@ local function stroke(color, thickness, transparency)
     s.Transparency = transparency or 0
     s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
     return s
+end
+
+-- Specular rim: white outline that fades from bright at the top to dim at the bottom.
+local function rimStroke(target, thickness, topT, botT)
+    local s = stroke(R.Outline, thickness or 1, 0)
+    local g = new("UIGradient", { Rotation = 90 })
+    g.Color = ColorSequence.new(R.Outline)
+    g.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, topT or R.OutlineTop),
+        NumberSequenceKeypoint.new(0.5, 0.6),
+        NumberSequenceKeypoint.new(1, botT or R.OutlineBottom),
+    })
+    g.Parent = s
+    s.Parent = target
+    return s
+end
+
+-- Glass film: vertical gradient that brightens the top and lets more of the world through the bottom.
+local function glassGradient(target, topTransparency, bottomTransparency, tint)
+    local g = new("UIGradient", { Rotation = 90 })
+    g.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), tint or Color3.fromRGB(160, 164, 180))
+    g.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, topTransparency or 0),
+        NumberSequenceKeypoint.new(1, bottomTransparency or 0.35),
+    })
+    g.Parent = target
+    return g
 end
 
 local function pad(top, right, bottom, left)
@@ -228,7 +261,7 @@ local notifyHolder = new("Frame", {
     Name = "Notifications",
     AnchorPoint = Vector2.new(1, 0),
     Position = UDim2.new(1, -16, 0, 16),
-    Size = UDim2.new(0, 310, 0, 0),
+    Size = UDim2.new(0, 320, 0, 0),
     AutomaticSize = Enum.AutomaticSize.Y,
     BackgroundTransparency = 1,
     ZIndex = 10,
@@ -243,13 +276,25 @@ function Library:Notify(info, time)
         Size = UDim2.new(1, 0, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundColor3 = R.Notify,
+        BackgroundTransparency = R.NotifyTransparency,
         BorderSizePixel = 0,
         LayoutOrder = notifyOrder,
         Parent = notifyHolder,
-    }, { corner(12), stroke(R.Outline, 1, R.OutlineTransparency), pad(12, 14, 12, 14), list(4) })
+    }, { corner(20), pad(12, 16, 12, 16), list(4) })
+    glassGradient(card, 0, 0.25)
+    rimStroke(card, 1, 0.2, 0.75)
+
+    local dot = new("Frame", {
+        Position = UDim2.fromOffset(0, 5),
+        Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = R.Primary,
+        BorderSizePixel = 0,
+        Parent = card,
+    }, { corner(4) })
     local title = label({
         Parent = card,
-        Size = UDim2.new(1, 0, 0, 0),
+        Position = UDim2.fromOffset(15, 0),
+        Size = UDim2.new(1, -15, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
         Text = tostring(info.Title or "Notification"),
         TextSize = 13,
@@ -272,9 +317,8 @@ function Library:Notify(info, time)
             LayoutOrder = 2,
         })
     end
-    tween(title, 0.25, { TextColor3 = R.Primary })
-    task.delay(0.25, function()
-        if title and title.Parent then tween(title, 0.35, { TextColor3 = R.Text }) end
+    task.delay(0.15, function()
+        if dot and dot.Parent then tween(dot, 0.3, { BackgroundColor3 = R.PrimaryAlt or R.Primary }) end
     end)
     local hold = math.max(1, tonumber(info.Time or time) or 5)
     task.delay(hold, function()
@@ -305,14 +349,14 @@ local function makeKeyPicker(row, rightOffset, idx, kInfo)
         AutoButtonColor = false,
         Text = "",
         AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -(rightOffset or 0), 0, -2),
-        Size = UDim2.fromOffset(98, 28),
+        Position = UDim2.new(1, -(rightOffset or 0), 0, -3),
+        Size = UDim2.fromOffset(100, 28),
         BackgroundColor3 = R.Element,
+        BackgroundTransparency = R.ElementTransparency,
         BorderSizePixel = 0,
         Parent = row,
-    }, { corner(8) })
-    local cs = stroke(R.Outline, 1, R.OutlineTransparency)
-    cs.Parent = chip
+    }, { corner(14) })
+    local cs = rimStroke(chip, 1)
     local txt = label({
         Parent = chip,
         Position = UDim2.fromOffset(0, 0),
@@ -328,7 +372,7 @@ local function makeKeyPicker(row, rightOffset, idx, kInfo)
         txt.Text = tostring(kp.Value or "None")
         txt.TextColor3 = (kp.Value ~= nil and kp.Value ~= "None") and R.Text or R.Placeholder
         cs.Color = R.Outline
-        cs.Transparency = R.OutlineTransparency
+        cs.Enabled = true
     end
 
     function kp:SetValue(v)
@@ -344,10 +388,10 @@ local function makeKeyPicker(row, rightOffset, idx, kInfo)
     function kp:GetState() return kp.Toggled == true end
 
     chip.MouseEnter:Connect(function()
-        if capturing ~= kp then tween(chip, 0.12, { BackgroundColor3 = R.ElementHover }) end
+        if capturing ~= kp then tween(chip, 0.12, { BackgroundTransparency = R.ElementHoverTransparency }) end
     end)
     chip.MouseLeave:Connect(function()
-        if capturing ~= kp then tween(chip, 0.12, { BackgroundColor3 = R.Element }) end
+        if capturing ~= kp then tween(chip, 0.12, { BackgroundTransparency = R.ElementTransparency }) end
     end)
     chip.MouseButton1Click:Connect(function()
         if capturing or Library.Unloaded then return end
@@ -358,6 +402,7 @@ local function makeKeyPicker(row, rightOffset, idx, kInfo)
         local conn
         local function stop()
             if conn then conn:Disconnect() conn = nil end
+            cs.Transparency = 0
             paint()
             task.defer(function() if capturing == kp then capturing = nil end end)
         end
@@ -407,45 +452,60 @@ function Library:CreateWindow(info)
     local view = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize) or Vector2.new(1280, 720)
     local initSize = info.Size or UDim2.fromOffset(700, 500)
 
-    local shadow = new("Frame", {
-        Name = "Library_Shadow",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = initSize + UDim2.fromOffset(16, 20),
-        BackgroundColor3 = R.Shadow,
-        BackgroundTransparency = 0.55,
-        BorderSizePixel = 0,
-        Visible = Window.Visible,
-        Parent = gui,
-    }, { corner(24) })
+    -- Layered soft shadows under the glass.
+    local SHADOWS = {
+        { dx = 6, dy = 8, trans = 0.72, radius = 26 },
+        { dx = 18, dy = 24, trans = 0.84, radius = 34 },
+        { dx = 34, dy = 44, trans = 0.93, radius = 44 },
+    }
+    local shadows = {}
+    for i, s in ipairs(SHADOWS) do
+        local sf = new("Frame", {
+            Name = "Library_Shadow_" .. i,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = initSize + UDim2.fromOffset(s.dx, s.dy),
+            BackgroundColor3 = R.Shadow,
+            BackgroundTransparency = s.trans,
+            BorderSizePixel = 0,
+            Visible = Window.Visible,
+            Parent = gui,
+        }, { corner(s.radius) })
+        shadows[i] = sf
+    end
 
     local frame = new("Frame", {
         Name = "Library_Window",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
         Size = initSize,
-        BackgroundColor3 = R.Background,
-        BackgroundTransparency = 0.03,
+        BackgroundColor3 = R.Base,
+        BackgroundTransparency = R.BaseTransparency,
         BorderSizePixel = 0,
         Visible = Window.Visible,
         Parent = gui,
         ClipsDescendants = true,
-        ZIndex = 2,
-    }, { corner(16), stroke(R.Outline, 1, R.OutlineTransparency) })
+        ZIndex = 5,
+    }, { corner(28) })
+    glassGradient(frame, 0, 0.3)
+    rimStroke(frame, 1.4, 0.2, 0.82)
     Window.MainFrame = frame
-    Window.Shadow = shadow
+    Window.Shadows = shadows
 
     local function syncShadow()
-        shadow.Position = frame.Position
-        shadow.Size = frame.Size + UDim2.fromOffset(16, 20)
+        for i, sf in ipairs(shadows) do
+            local s = SHADOWS[i]
+            sf.Position = frame.Position
+            sf.Size = frame.Size + UDim2.fromOffset(s.dx, s.dy)
+        end
     end
 
     -- Topbar, drag handle --------------------------------------------------------------------------------------------
     local topbar = new("TextButton", {
         AutoButtonColor = false,
         Text = "",
-        Size = UDim2.new(1, 0, 0, 52),
-        BackgroundColor3 = R.Background,
+        Size = UDim2.new(1, 0, 0, 54),
+        BackgroundColor3 = R.Base,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ZIndex = 3,
@@ -453,15 +513,17 @@ function Library:CreateWindow(info)
     })
 
     local tile = new("Frame", {
-        Position = UDim2.fromOffset(14, 12),
+        Position = UDim2.fromOffset(16, 13),
         Size = UDim2.fromOffset(28, 28),
         BackgroundColor3 = R.Element,
+        BackgroundTransparency = R.ElementTransparency,
         BorderSizePixel = 0,
         ZIndex = 3,
         Parent = topbar,
-    }, { corner(8), stroke(R.Outline, 1, R.OutlineTransparency) })
+    }, { corner(9) })
+    rimStroke(tile, 1)
     if type(info.Icon) == "string" and info.Icon ~= "" then
-        local glyph = label({
+        label({
             Parent = tile,
             Position = UDim2.fromOffset(0, 0),
             Size = UDim2.new(1, 0, 1, 0),
@@ -472,12 +534,11 @@ function Library:CreateWindow(info)
             TextXAlignment = Enum.TextXAlignment.Center,
             ZIndex = 3,
         })
-        glyph.Text = info.Icon
     else
         new("Frame", {
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(10, 10),
+            Size = UDim2.fromOffset(11, 11),
             BackgroundColor3 = R.Primary,
             BorderSizePixel = 0,
             Rotation = 45,
@@ -486,10 +547,10 @@ function Library:CreateWindow(info)
         }, { corner(3) })
     end
 
-    local titleLbl = label({
+    label({
         Parent = topbar,
-        Position = UDim2.fromOffset(52, 8),
-        Size = UDim2.new(1, -110, 0, 18),
+        Position = UDim2.fromOffset(54, 9),
+        Size = UDim2.new(1, -112, 0, 18),
         Text = tostring(info.Title or "Menu"),
         TextSize = 15,
         Font = Enum.Font.GothamBold,
@@ -497,10 +558,10 @@ function Library:CreateWindow(info)
         TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 3,
     })
-    local authorLbl = label({
+    label({
         Parent = topbar,
-        Position = UDim2.fromOffset(52, 26),
-        Size = UDim2.new(1, -110, 0, 14),
+        Position = UDim2.fromOffset(54, 27),
+        Size = UDim2.new(1, -112, 0, 14),
         Text = tostring(info.Author or ""),
         TextSize = 11,
         Font = Enum.Font.Gotham,
@@ -517,16 +578,16 @@ function Library:CreateWindow(info)
         Font = Enum.Font.GothamBold,
         TextColor3 = R.Placeholder,
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0, 26),
+        Position = UDim2.new(1, -16, 0, 27),
         Size = UDim2.fromOffset(28, 28),
         BackgroundColor3 = R.Element,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ZIndex = 6,
         Parent = frame,
-    }, { corner(8) })
+    }, { corner(14) })
     closeBtn.MouseEnter:Connect(function()
-        closeBtn.BackgroundTransparency = 0
+        closeBtn.BackgroundTransparency = 0.15
         closeBtn.BackgroundColor3 = R.Danger
         closeBtn.TextColor3 = R.Text
     end)
@@ -539,10 +600,10 @@ function Library:CreateWindow(info)
     end)
 
     new("Frame", {
-        Position = UDim2.fromOffset(0, 52),
-        Size = UDim2.new(1, 0, 0, 1),
+        Position = UDim2.fromOffset(16, 54),
+        Size = UDim2.new(1, -32, 0, 1),
         BackgroundColor3 = R.Outline,
-        BackgroundTransparency = 0.94,
+        BackgroundTransparency = 0.86,
         BorderSizePixel = 0,
         ZIndex = 3,
         Parent = frame,
@@ -561,7 +622,7 @@ function Library:CreateWindow(info)
         if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local d = input.Position - dragStart
             frame.Position = UDim2.new(dragPos.X.Scale, dragPos.X.Offset + d.X, dragPos.Y.Scale, dragPos.Y.Offset + d.Y)
-            shadow.Position = frame.Position
+            syncShadow()
         elseif resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local d = input.Position - resizeStart
             local v = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize) or view
@@ -584,22 +645,23 @@ function Library:CreateWindow(info)
             Text = "",
             AnchorPoint = Vector2.new(1, 1),
             Position = UDim2.new(1, 0, 1, 0),
-            Size = UDim2.fromOffset(22, 22),
+            Size = UDim2.fromOffset(24, 24),
             BackgroundTransparency = 1,
             ZIndex = 5,
             Parent = frame,
         })
         local mark = new("Frame", {
             AnchorPoint = Vector2.new(1, 1),
-            Position = UDim2.new(1, -6, 1, -6),
+            Position = UDim2.new(1, -8, 1, -8),
             Size = UDim2.fromOffset(8, 8),
-            BackgroundColor3 = R.Icon,
+            BackgroundColor3 = R.Outline,
+            BackgroundTransparency = 0.45,
             BorderSizePixel = 0,
             ZIndex = 5,
             Parent = grip,
-        }, { corner(2) })
-        grip.MouseEnter:Connect(function() tween(mark, 0.12, { BackgroundColor3 = R.Primary }) end)
-        grip.MouseLeave:Connect(function() tween(mark, 0.12, { BackgroundColor3 = R.Icon }) end)
+        }, { corner(4) })
+        grip.MouseEnter:Connect(function() tween(mark, 0.12, { BackgroundColor3 = R.Primary, BackgroundTransparency = 0 }) end)
+        grip.MouseLeave:Connect(function() tween(mark, 0.12, { BackgroundColor3 = R.Outline, BackgroundTransparency = 0.45 }) end)
         grip.InputBegan:Connect(function(input)
             if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                 resizing = true
@@ -611,8 +673,8 @@ function Library:CreateWindow(info)
 
     -- Sidebar ---------------------------------------------------------------------------------------------------------
     local sidebar = new("Frame", {
-        Position = UDim2.fromOffset(12, 62),
-        Size = UDim2.new(0, 160, 1, -74),
+        Position = UDim2.fromOffset(12, 64),
+        Size = UDim2.new(0, 160, 1, -76),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Parent = frame,
@@ -623,7 +685,8 @@ function Library:CreateWindow(info)
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 2,
-        ScrollBarImageColor3 = R.TrackOff,
+        ScrollBarImageColor3 = R.Outline,
+        ScrollBarImageTransparency = 0.6,
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -632,8 +695,8 @@ function Library:CreateWindow(info)
     local footer = label({
         Parent = sidebar,
         AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 8, 1, -6),
-        Size = UDim2.new(1, -16, 0, 38),
+        Position = UDim2.new(0, 10, 1, -6),
+        Size = UDim2.new(1, -20, 0, 38),
         Text = tostring(info.Footer or ""),
         TextSize = 11,
         Font = Enum.Font.Gotham,
@@ -645,8 +708,8 @@ function Library:CreateWindow(info)
 
     -- Pages -----------------------------------------------------------------------------------------------------------
     local pages = new("Frame", {
-        Position = UDim2.new(0, 184, 0, 62),
-        Size = UDim2.new(1, -196, 1, -74),
+        Position = UDim2.new(0, 184, 0, 64),
+        Size = UDim2.new(1, -196, 1, -76),
         BackgroundTransparency = 1,
         ClipsDescendants = true,
         Parent = frame,
@@ -655,7 +718,9 @@ function Library:CreateWindow(info)
     local activeTab = nil
     local function paintTab(tab)
         local on = tab == activeTab
-        tab.Btn.BackgroundTransparency = on and 0 or 1
+        tab.Btn.BackgroundTransparency = on and R.ElementTransparency or 1
+        tab.Btn.BackgroundColor3 = R.Element
+        tab.Stroke.Enabled = on
         tab.Bar.Visible = on
         tab.Lbl.TextColor3 = on and R.Text or R.Placeholder
         tab.Lbl.Font = on and Enum.Font.GothamBold or Enum.Font.Gotham
@@ -679,16 +744,18 @@ function Library:CreateWindow(info)
         local btn = new("TextButton", {
             AutoButtonColor = false,
             Text = "",
-            Size = UDim2.new(1, 0, 0, 36),
+            Size = UDim2.new(1, 0, 0, 38),
             BackgroundColor3 = R.Element,
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             LayoutOrder = sideOrder,
             Parent = tabList,
-        }, { corner(10) })
+        }, { corner(14) })
+        local btnStroke = rimStroke(btn, 1, 0.35, 0.8)
+        btnStroke.Enabled = false
         local bar = new("Frame", {
             AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 9, 0.5, 0),
+            Position = UDim2.new(0, 10, 0.5, 0),
             Size = UDim2.fromOffset(3, 16),
             BackgroundColor3 = R.Primary,
             BorderSizePixel = 0,
@@ -706,7 +773,7 @@ function Library:CreateWindow(info)
             TextTruncate = Enum.TextTruncate.AtEnd,
         })
         btn.MouseEnter:Connect(function()
-            if activeTab ~= Tab then btn.BackgroundTransparency = 0.5 end
+            if activeTab ~= Tab then btn.BackgroundTransparency = 0.92 end
         end)
         btn.MouseLeave:Connect(function()
             if activeTab ~= Tab then btn.BackgroundTransparency = 1 end
@@ -718,7 +785,8 @@ function Library:CreateWindow(info)
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ScrollBarThickness = 2,
-            ScrollBarImageColor3 = R.TrackOff,
+            ScrollBarImageColor3 = R.Outline,
+            ScrollBarImageTransparency = 0.6,
             CanvasSize = UDim2.new(),
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
             ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -743,7 +811,7 @@ function Library:CreateWindow(info)
         }
         local colOrder = { Left = 0, Right = 0 }
 
-        Tab.Page, Tab.Btn, Tab.Bar, Tab.Lbl = page, btn, bar, lbl
+        Tab.Page, Tab.Btn, Tab.Bar, Tab.Lbl, Tab.Stroke = page, btn, bar, lbl, btnStroke
         table.insert(Window.Tabs, Tab)
         if not activeTab then selectTab(Tab) end
 
@@ -755,10 +823,12 @@ function Library:CreateWindow(info)
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
                 BackgroundColor3 = R.Panel,
+                BackgroundTransparency = R.PanelTransparency,
                 BorderSizePixel = 0,
                 LayoutOrder = colOrder[side],
                 Parent = cols[side],
-            }, { corner(14), stroke(R.Outline, 1, R.OutlineTransparency), pad(12, 12, 12, 12), list(8) })
+            }, { corner(22), pad(12, 12, 12, 12), list(8) })
+            rimStroke(card, 1, 0.3, 0.85)
             label({
                 Parent = card,
                 Size = UDim2.new(1, 0, 0, 0),
@@ -779,13 +849,14 @@ function Library:CreateWindow(info)
                     Size = UDim2.new(1, 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundColor3 = R.Element,
-                    BackgroundTransparency = isPlain and 1 or 0,
+                    BackgroundTransparency = isPlain and 1 or R.ElementTransparency,
                     BorderSizePixel = 0,
                     LayoutOrder = order,
                     Parent = card,
                 })
                 if not isPlain then
-                    corner(10).Parent = row
+                    corner(14).Parent = row
+                    rimStroke(row, 1, 0.35, 0.86)
                     pad(8, 10, 8, 10).Parent = row
                 end
                 return row
@@ -832,7 +903,7 @@ function Library:CreateWindow(info)
             function G:AddToggle(idx, wInfo)
                 wInfo = wInfo or {}
                 local row = newRow()
-                local ctrlW = 38
+                local ctrlW = 40
                 local col, title = textColumn(row, wInfo.Text or tostring(idx), wInfo.Tooltip, ctrlW + 10)
                 local t = element("Toggle", idx, wInfo)
                 t.Value = wInfo.Default == true
@@ -840,19 +911,20 @@ function Library:CreateWindow(info)
                 local ctrl = new("Frame", {
                     AnchorPoint = Vector2.new(1, 0),
                     Position = UDim2.new(1, 0, 0, 0),
-                    Size = UDim2.fromOffset(38, 20),
+                    Size = UDim2.fromOffset(40, 22),
                     BackgroundColor3 = R.TrackOff,
+                    BackgroundTransparency = R.TrackOffTransparency,
                     BorderSizePixel = 0,
                     Parent = row,
-                }, { corner(10) })
+                }, { corner(11) })
                 local knob = new("Frame", {
                     AnchorPoint = Vector2.new(0, 0.5),
                     Position = UDim2.new(0, 3, 0.5, 0),
-                    Size = UDim2.fromOffset(14, 14),
+                    Size = UDim2.fromOffset(16, 16),
                     BackgroundColor3 = R.Text,
                     BorderSizePixel = 0,
                     Parent = ctrl,
-                }, { corner(7) })
+                }, { corner(8), stroke(R.Shadow, 1, 0.85) })
                 local hit = new("TextButton", {
                     Size = UDim2.fromScale(1, 1),
                     BackgroundTransparency = 1,
@@ -864,12 +936,14 @@ function Library:CreateWindow(info)
                 local function paint(animate)
                     local on = t.Value == true
                     local bg = on and R.Toggle or R.TrackOff
+                    local bt = on and 0 or R.TrackOffTransparency
                     local pos = on and UDim2.new(0, 21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
                     if animate then
-                        tween(ctrl, 0.12, { BackgroundColor3 = bg })
-                        tween(knob, 0.12, { Position = pos })
+                        tween(ctrl, 0.14, { BackgroundColor3 = bg, BackgroundTransparency = bt })
+                        tween(knob, 0.14, { Position = pos })
                     else
                         ctrl.BackgroundColor3 = bg
+                        ctrl.BackgroundTransparency = bt
                         knob.Position = pos
                     end
                 end
@@ -882,7 +956,7 @@ function Library:CreateWindow(info)
                 end
                 function t:SetText(s) title.Text = tostring(s) end
                 function t:AddKeyPicker(kidx, kInfo)
-                    col.Size = UDim2.new(1, -(ctrlW + 14 + 104), 0, 0)
+                    col.Size = UDim2.new(1, -(ctrlW + 16 + 104), 0, 0)
                     return makeKeyPicker(row, ctrlW + 10, kidx, kInfo)
                 end
                 hit.MouseButton1Click:Connect(function() t:SetValue(not t.Value) end)
@@ -935,33 +1009,37 @@ function Library:CreateWindow(info)
                 local area = new("TextButton", {
                     AutoButtonColor = false,
                     Text = "",
-                    Size = UDim2.new(1, 0, 0, 18),
+                    Size = UDim2.new(1, 0, 0, 20),
                     BackgroundTransparency = 1,
                     LayoutOrder = 2,
                     Parent = row,
                 })
                 local rail = new("Frame", {
                     AnchorPoint = Vector2.new(0, 0.5),
-                    Position = UDim2.new(0, 7, 0.5, 0),
-                    Size = UDim2.new(1, -14, 0, 4),
+                    Position = UDim2.new(0, 8, 0.5, 0),
+                    Size = UDim2.new(1, -16, 0, 6),
                     BackgroundColor3 = R.TrackOff,
+                    BackgroundTransparency = R.TrackOffTransparency,
                     BorderSizePixel = 0,
                     Parent = area,
-                }, { corner(2) })
+                }, { corner(3) })
                 local fill = new("Frame", {
                     Size = UDim2.fromScale(0, 1),
                     BackgroundColor3 = R.Slider,
                     BorderSizePixel = 0,
                     Parent = rail,
-                }, { corner(2) })
+                }, { corner(3) })
+                local fg = new("UIGradient", { Rotation = 0 })
+                fg.Color = ColorSequence.new(R.Slider, R.PrimaryAlt or R.Slider)
+                fg.Parent = fill
                 local knob = new("Frame", {
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.new(0, 0, 0.5, 0),
-                    Size = UDim2.fromOffset(14, 14),
+                    Size = UDim2.fromOffset(16, 16),
                     BackgroundColor3 = R.Text,
                     BorderSizePixel = 0,
                     Parent = rail,
-                }, { corner(7), stroke(R.Background, 2, 0) })
+                }, { corner(8), stroke(R.Shadow, 1.5, 0.75) })
 
                 local function fmt(v)
                     local str
@@ -1006,8 +1084,6 @@ function Library:CreateWindow(info)
                         setFrom(input.Position.X)
                     end
                 end)
-                area.MouseEnter:Connect(function() tween(fill, 0.12, { BackgroundColor3 = R.Primary }) end)
-                area.MouseLeave:Connect(function() tween(fill, 0.12, { BackgroundColor3 = R.Slider }) end)
                 track(UIS.InputChanged:Connect(function(input)
                     if dragBar and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
                         setFrom(input.Position.X)
@@ -1030,23 +1106,23 @@ function Library:CreateWindow(info)
                 local d = element("Dropdown", idx, wInfo)
                 d.Multi = wInfo.Multi == true
                 d.Values = table.clone(wInfo.Values or {})
-                local col, title = textColumn(row, wInfo.Text or tostring(idx), wInfo.Tooltip, 124)
+                local col, title = textColumn(row, wInfo.Text or tostring(idx), wInfo.Tooltip, 126)
                 local btn = new("TextButton", {
                     AutoButtonColor = false,
                     Text = "",
                     AnchorPoint = Vector2.new(1, 0),
                     Position = UDim2.new(1, 0, 0, 0),
-                    Size = UDim2.fromOffset(116, 28),
+                    Size = UDim2.fromOffset(118, 30),
                     BackgroundColor3 = R.Element,
+                    BackgroundTransparency = R.ElementTransparency,
                     BorderSizePixel = 0,
                     Parent = row,
-                }, { corner(8) })
-                local bs = stroke(R.Outline, 1, R.OutlineTransparency)
-                bs.Parent = btn
+                }, { corner(15) })
+                rimStroke(btn, 1)
                 local txt = label({
                     Parent = btn,
-                    Position = UDim2.fromOffset(10, 0),
-                    Size = UDim2.new(1, -20, 1, 0),
+                    Position = UDim2.fromOffset(12, 0),
+                    Size = UDim2.new(1, -24, 1, 0),
                     Text = "",
                     TextSize = 12,
                     Font = Enum.Font.GothamBold,
@@ -1055,7 +1131,7 @@ function Library:CreateWindow(info)
                     TextTruncate = Enum.TextTruncate.AtEnd,
                 })
                 local hit = new("TextButton", {
-                    Size = UDim2.new(1, -116, 1, 0),
+                    Size = UDim2.new(1, -118, 1, 0),
                     BackgroundTransparency = 1,
                     Text = "",
                     AutoButtonColor = false,
@@ -1101,8 +1177,8 @@ function Library:CreateWindow(info)
                     if at > #d.Values then at = 1 end
                     d:SetValue(d.Values[at])
                 end
-                btn.MouseEnter:Connect(function() tween(btn, 0.12, { BackgroundColor3 = R.ElementHover }) end)
-                btn.MouseLeave:Connect(function() tween(btn, 0.12, { BackgroundColor3 = R.Element }) end)
+                btn.MouseEnter:Connect(function() tween(btn, 0.12, { BackgroundTransparency = R.ElementHoverTransparency }) end)
+                btn.MouseLeave:Connect(function() tween(btn, 0.12, { BackgroundTransparency = R.ElementTransparency }) end)
                 btn.MouseButton1Click:Connect(step)
                 hit.MouseButton1Click:Connect(step)
                 if wInfo.Default ~= nil and exists(wInfo.Default) then d.Value = wInfo.Default end
@@ -1117,14 +1193,14 @@ function Library:CreateWindow(info)
                 local row = newRow(true)
                 new("Frame", {
                     Position = UDim2.fromOffset(2, 5),
-                    Size = UDim2.fromOffset(6, 6),
+                    Size = UDim2.fromOffset(7, 7),
                     BackgroundColor3 = R.Primary,
                     BorderSizePixel = 0,
                     Parent = row,
-                }, { corner(3) })
+                }, { corner(4) })
                 local col = new("Frame", {
-                    Position = UDim2.fromOffset(16, 0),
-                    Size = UDim2.new(1, -16, 0, 0),
+                    Position = UDim2.fromOffset(17, 0),
+                    Size = UDim2.new(1, -17, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
                     Parent = row,
@@ -1167,16 +1243,18 @@ function Library:CreateWindow(info)
                     TextSize = 13,
                     Font = Enum.Font.GothamBold,
                     TextColor3 = R.Text,
-                    Size = UDim2.new(1, 0, 0, 34),
+                    Size = UDim2.new(1, 0, 0, 36),
                     BackgroundColor3 = R.Element,
+                    BackgroundTransparency = R.ElementTransparency,
                     BorderSizePixel = 0,
                     LayoutOrder = order,
                     Parent = card,
-                }, { corner(10), stroke(R.Outline, 1, R.OutlineTransparency) })
+                }, { corner(18) })
+                rimStroke(b, 1)
                 local e = element("Button", nil, wInfo)
                 function e:SetText(t) b.Text = tostring(t) end
-                b.MouseEnter:Connect(function() tween(b, 0.12, { BackgroundColor3 = R.ElementHover }) end)
-                b.MouseLeave:Connect(function() tween(b, 0.12, { BackgroundColor3 = R.Element }) end)
+                b.MouseEnter:Connect(function() tween(b, 0.12, { BackgroundTransparency = R.ElementHoverTransparency }) end)
+                b.MouseLeave:Connect(function() tween(b, 0.12, { BackgroundTransparency = R.ElementTransparency }) end)
                 b.MouseButton1Click:Connect(function()
                     if wInfo.DoubleClick then
                         if e.Armed and os.clock() - e.Armed < 1.5 then
@@ -1240,12 +1318,12 @@ function Library:CreateWindow(info)
         on = on == true
         Window.Visible = on
         frame.Visible = on
-        shadow.Visible = on
+        for _, sf in ipairs(shadows) do sf.Visible = on end
         if not on then dragging, resizing = false, false end
     end
     function Window:Center()
         frame.Position = UDim2.fromScale(0.5, 0.5)
-        shadow.Position = frame.Position
+        syncShadow()
     end
     function Window:SetFooter(t) footer.Text = tostring(t or "") end
 
