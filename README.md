@@ -57,9 +57,13 @@ G:AddButton({ Text = "Reset", Func = function() end })
 Every `CreateWindow` gets a **Settings** tab automatically (last in the sidebar, not selected over your first tab):
 
 - **Appearance** — Theme dropdown (`Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`) that swaps the palette live, repainting every open window, element and notification.
-- **Window** — Center window, Hide window, Destroy GUI (double-click to confirm, calls `Library:Unload()`).
+- **Window** — Center window, Hide window, Destroy GUI (double-click to confirm, calls `Library:Unload()`), Floating menu button toggle.
 - **Controls** — Toggle menu keybind picker (updates `Library.ToggleKeybind`).
 - **About** — library info.
+
+## Floating menu button
+
+A glass `◎` button sits top-left of the screen (in the library ScreenGui, `ZIndex` 100) and toggles the window on click, so the menu can still be opened when the RightShift keybind is blocked or captured by a game. Drag it to move it; a click without drag toggles. Hide it from Settings → Window → Floating menu button.
 
 ## Themes
 
