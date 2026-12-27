@@ -1,6 +1,6 @@
 # gui-library
 
-Standalone dark GUI library for Roblox executor scripts, styled like WindUI. No HTTP, no telemetry, no external dependency. Returns the `Library` table.
+Standalone GUI library for Roblox executor scripts, styled like iOS 26 Liquid Glass. No HTTP, no telemetry, no external dependency. Returns the `Library` table.
 
 ## Load
 
@@ -54,8 +54,8 @@ G:AddButton({ Text = "Reset", Func = function() end })
 
 ## Themes
 
-`Library:SetTheme(name)` — `Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`. Call it before `CreateWindow` (elements read the palette when they are built). Edit the palette in `darkTheme()` / `PRESETS` at the top of `gui_library.lua`.
+`Library:SetTheme(name)` — `Dark`, `Midnight`, `Violet`, `Emerald`, `Rose`, `Amber`, `Sky`. Call it before `CreateWindow` (elements read the palette when they are built). Edit the palette in `darkTheme()` / `PRESETS` at the top of `gui_library.lua`. Theme fields: `Base`, `BaseTransparency`, `Panel`, `PanelTransparency`, `Element`, `ElementTransparency`, `ElementHoverTransparency`, `Outline`, `OutlineTop`, `OutlineBottom`, `Text`, `Placeholder`, `Icon`, `Primary`, `PrimaryAlt`, `Toggle`, `Slider`, `TrackOff`, `TrackOffTransparency`, `Notify`, `NotifyTransparency`, `Danger`, `Shadow`.
 
 ## Look
 
-WindUI-inspired dark layout: soft-shadowed rounded window with thin outline, topbar with icon tile, title, author and close button, sidebar tabs with accent indicator, card groupboxes, filled element rows, animated toggles, blue sliders, and accent notifications.
+iOS 26 Liquid Glass emulation (Roblox has no real background blur): translucent tinted window with a white-to-grey top sheen gradient, gradient specular rim strokes on every glass surface, three-layer soft shadow under the window, capsule corners (window 28, cards 22, rows 14, buttons/dropdowns/key picker chips full capsule), topbar with frosted icon tile, title, author and close button, sidebar tabs with glass selected state and accent bar, frosted card groupboxes, animated capsule toggles, gradient-fill sliders with shadowed knob, and glass notifications with a pulsing accent dot.
